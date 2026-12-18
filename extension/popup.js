@@ -22,6 +22,14 @@ async function render() {
     return li;
   }));
   $('log').textContent = s.log.join('\n');
+  const { usage } = await browser.storage.local.get({ usage: CDS.emptyState() });
+  const st = CDS.status(usage, Date.now());
+  $('usage').textContent = st.active
+    ? st.messages + ' сообщ., ≈' + CDS.fmtTokens(st.tokens) + ' ток.' + (st.pct == null ? '' : ' (' + Math.round(st.pct * 100) + '% лимита)') + ', сброс через ' + CDS.fmtDuration(st.remainingMs)
+    : 'Нет активного окна.';
+  $('usage').textContent += st.limit
+    ? ' Лимит: ' + st.limit.messages + ' сообщ., ≈' + CDS.fmtTokens(st.limit.tokens) + (usage.manual ? ' (задан вручную)' : ' (замечен при последнем срабатывании)')
+    : ' Лимит пока неизвестен: он запомнится, когда Claude его покажет.';
   $('backup').textContent = s.backup ? 'Заменённый черновик:\n' + s.backup : '';
 }
 
@@ -33,6 +41,16 @@ $('add').onclick = async () => {
   $('text').value = '';
 };
 $('always').onchange = () => browser.storage.local.set({ always: $('always').checked });
+$('set-limit').onclick = async () => {
+  const messages = Math.max(0, Math.round(+$('lim-msg').value || 0));
+  const tokens = Math.max(0, Math.round((+$('lim-tok').value || 0) * 1000));
+  const { usage } = await browser.storage.local.get({ usage: CDS.emptyState() });
+  await browser.storage.local.set({ usage: CDS.setLimit(usage, messages || tokens ? { messages, tokens } : null) });
+};
+$('reset-window').onclick = async () => {
+  const { usage } = await browser.storage.local.get({ usage: CDS.emptyState() });
+  await browser.storage.local.set({ usage: CDS.resetWindow(usage) });
+};
 $('stop').onclick = () => browser.storage.local.set({ armed: false });
 $('start').onclick = async () => {
   const fail = (m) => { $('error').textContent = m; };
@@ -55,4 +73,5 @@ $('start').onclick = async () => {
 };
 
 browser.storage.onChanged.addListener(render);
+setInterval(render, 30000);
 render();

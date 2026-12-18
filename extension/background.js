@@ -100,3 +100,7 @@ async function badge() {
 browser.storage.onChanged.addListener(badge);
 badge();
 setInterval(tick, 20000);
+
+browser.runtime.onMessage.addListener((msg) => {
+  if (msg && msg.type === 'warn') notify(String(msg.text).slice(0, 200));
+});

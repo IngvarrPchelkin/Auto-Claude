@@ -50,6 +50,6 @@
   }
 
   const api = { prepare, parseReset, AUTONOMY };
-  root.CDS = api;
+  root.CDS = Object.assign(root.CDS || {}, api);
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

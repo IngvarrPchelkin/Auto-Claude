@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+body{width:340px;margin:12px;font:13px system-ui}
+textarea,input[type=datetime-local]{width:100%;box-sizing:border-box;margin:4px 0}
+li{margin:4px 0;overflow-wrap:anywhere}button{margin:4px 4px 4px 0;padding:5px 10px}
+pre{white-space:pre-wrap;max-height:120px;overflow:auto;font-size:11px}
+#status{font-weight:600}
+</style></head><body>
+<div id="status"></div>
+<textarea id="text" rows="4" placeholder="Сообщение. [В квадратных скобках] — без встречных вопросов"></textarea>
+<button id="add">Добавить в очередь</button>
+<ol id="queue"></ol>
+<label><input type="checkbox" id="always"> Все сообщения без встречных вопросов</label><br><br>
+<label>Время сброса (пусто — взять со страницы)<input type="datetime-local" id="time"></label>
+<button id="start">Запустить</button><button id="stop">Стоп</button>
+<div id="error" role="alert"></div>
+<details><summary>Журнал и резервная копия</summary><pre id="log"></pre><pre id="backup"></pre></details>
+<script src="lib.js"></script><script src="popup.js"></script>
+</body></html>
